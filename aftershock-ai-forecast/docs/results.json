@@ -1,0 +1,84 @@
+{
+ "built_utc": "2026-11-28 08:06",
+ "train_events": 163,
+ "train_cells": 460964,
+ "train_positive_rate": 0.0576,
+ "test_events": [
+  "us20002926",
+  "us6000jllz",
+  "us6000m0xl"
+ ],
+ "test_cells": 8484,
+ "test_positive_rate": 0.0453,
+ "cv_auc": {
+  "M0": [
+   0.671,
+   0.029
+  ],
+  "M1": [
+   0.836,
+   0.022
+  ]
+ },
+ "test": {
+  "M0": {
+   "roc_auc": 0.601,
+   "pr_auc": 0.093,
+   "brier": 0.0428
+  },
+  "M1": {
+   "roc_auc": 0.906,
+   "pr_auc": 0.314,
+   "brier": 0.0357
+  }
+ },
+ "coef": {
+  "log_dist_epi": 0.013,
+  "log_early_count": 0.198,
+  "log_early_nearest": -0.694,
+  "log_bg_count": 0.436,
+  "mainshock_mag": 0.136,
+  "mainshock_depth": 0.214
+ },
+ "per_event": [
+  {
+   "id": "us20002926",
+   "place": "67 km NNE of Bharatpur, Nepal",
+   "time": "2015-04-25T06:11:25.950000+00:00",
+   "lat": 28.2305,
+   "lon": 84.7314,
+   "depth": 8.22,
+   "mag": 7.8,
+   "auc_m1": 0.9248871154368686,
+   "auc_m0": 0.503288077741515,
+   "positives": 121,
+   "cells": 2828
+  },
+  {
+   "id": "us6000jllz",
+   "place": "Pazarcik earthquake, Kahramanmaras earthquake sequence",
+   "time": "2023-02-06T01:17:34.342000+00:00",
+   "lat": 37.2256,
+   "lon": 37.0143,
+   "depth": 10.0,
+   "mag": 7.8,
+   "auc_m1": 0.8616400967681906,
+   "auc_m0": 0.5729056820296508,
+   "positives": 196,
+   "cells": 2828
+  },
+  {
+   "id": "us6000m0xl",
+   "place": "2024 Noto Peninsula, Japan Earthquake",
+   "time": "2024-01-01T07:10:09.476000+00:00",
+   "lat": 37.4874,
+   "lon": 137.271,
+   "depth": 10.0,
+   "mag": 7.5,
+   "auc_m1": 0.9214971862887663,
+   "auc_m0": 0.8573386237951856,
+   "positives": 67,
+   "cells": 2828
+  }
+ ]
+}

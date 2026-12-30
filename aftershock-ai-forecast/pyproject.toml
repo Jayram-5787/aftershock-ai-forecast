@@ -1,0 +1,62 @@
+[project]
+name = "aftershock"
+version = "0.2.0"
+description = "AfterShock AI estimates the spatial probability of M4+ aftershocks on a 5 km grid."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [
+    { name = "Indurthi Chetan Sai" },
+    { name = "Ishan Raj" },
+    { name = "Ishank A B" },
+    { name = "Jayram Mule" },
+    { name = "Jeshub Paul" },
+]
+maintainers = [{ name = "Jayram Mule" }]
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx[socks]>=0.28.1",
+    "numpy>=2.4.6",
+    "pandas>=2.2,<3",
+    "python-dotenv>=1.0",
+    "scikit-learn>=1.9.1",
+    "uvicorn>=0.54.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Jayram-5787/aftershock-ai-forecast"
+Publisher = "https://github.com/Jayram-5787"
+"Original team repository" = "https://github.com/IshanRaj-wins/aftershock-ai-forecast"
+
+[dependency-groups]
+dev = [
+    "httpx2",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aftershock"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"app/static" = "aftershock/resources/app/static"
+"models/m1.json" = "aftershock/resources/models/m1.json"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["pitch/build", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "network: needs internet (skipped in CI unless RUN_NETWORK=1)",
+  "slow: takes more than a few seconds",
+]

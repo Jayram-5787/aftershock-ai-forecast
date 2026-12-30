@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "features": [
+      "log_dist_epi",
+      "log_early_count",
+      "log_early_nearest",
+      "log_bg_count",
+      "mainshock_mag",
+      "mainshock_depth"
+    ],
+    "results": {
+      "built_utc": "2026-11-28 08:06",
+      "train_events": 163,
+      "train_cells": 460964,
+      "train_positive_rate": 0.0576,
+      "test_events": [
+        "us20002926",
+        "us6000jllz",
+        "us6000m0xl"
+      ],
+      "test_cells": 8484,
+      "test_positive_rate": 0.0453,
+      "cv_auc": {
+        "M0": [
+          0.671,
+          0.029
+        ],
+        "M1": [
+          0.836,
+          0.022
+        ]
+      },
+      "test": {
+        "M0": {
+          "roc_auc": 0.601,
+          "pr_auc": 0.093,
+          "brier": 0.0428
+        },
+        "M1": {
+          "roc_auc": 0.906,
+          "pr_auc": 0.314,
+          "brier": 0.0357
+        }
+      },
+      "coef": {
+        "log_dist_epi": 0.013,
+        "log_early_count": 0.198,
+        "log_early_nearest": -0.694,
+        "log_bg_count": 0.436,
+        "mainshock_mag": 0.136,
+        "mainshock_depth": 0.214
+      }
+    }
+  },
+  "models": {
+    "M0": {
+      "name": "M0",
+      "features": [
+        "log_dist_epi"
+      ],
+      "mean": [
+        1.9642082472689286
+      ],
+      "std": [
+        0.21171862268435107
+      ],
+      "coef": [
+        -0.48556067934746866
+      ],
+      "intercept": -2.9198896307638007
+    },
+    "M1": {
+      "name": "M1",
+      "features": [
+        "log_dist_epi",
+        "log_early_count",
+        "log_early_nearest",
+        "log_bg_count",
+        "mainshock_mag",
+        "mainshock_depth"
+      ],
+      "mean": [
+        1.9642082472689286,
+        0.04575758757063206,
+        1.6687149317107326,
+        0.2217142232777916,
+        7.340490797546012,
+        26.66310429447853
+      ],
+      "std": [
+        0.21171862268435107,
+        0.1567007009248344,
+        0.4113794144233975,
+        0.33601845771377203,
+        0.3767210881754816,
+        14.18908178628012
+      ],
+      "coef": [
+        0.0132431005406139,
+        0.19786549336391043,
+        -0.6940875164488419,
+        0.43583603427325435,
+        0.13585187122895223,
+        0.21384879547573712
+      ],
+      "intercept": -3.3886472957263964
+    }
+  }
+}

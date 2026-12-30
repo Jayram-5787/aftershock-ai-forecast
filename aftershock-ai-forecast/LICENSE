@@ -1,0 +1,18 @@
+AfterShock AI
+
+Published by Jayram Mule
+https://github.com/Jayram-5787/aftershock-ai-forecast
+
+This project was developed at BMS College of Engineering by Indurthi Chetan
+Sai, Ishan Raj (team lead), Ishank A B, Jayram Mule and Jeshub Paul.
+Original team repository
+https://github.com/IshanRaj-wins/aftershock-ai-forecast
+
+The original team project has no declared open-source license. This edition
+preserves that status. This notice does not grant additional rights to the
+project code, trained models or original documentation. Contact the relevant
+rights holders about reuse.
+
+Third-party materials retain their own terms. Leaflet 1.9.4 is distributed
+with its license at app/static/vendor/leaflet/LICENSE. Earthquake catalogue
+data comes from USGS ComCat. Esri serves the online map tiles separately.

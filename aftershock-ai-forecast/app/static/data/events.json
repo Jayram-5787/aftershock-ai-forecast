@@ -1,0 +1,41 @@
+[
+ {
+  "id": "us20002926",
+  "place": "67 km NNE of Bharatpur, Nepal",
+  "time": "2015-04-25T06:11:25.950000+00:00",
+  "lat": 28.2305,
+  "lon": 84.7314,
+  "depth": 8.22,
+  "mag": 7.8,
+  "auc_m1": 0.9248871154368686,
+  "auc_m0": 0.503288077741515,
+  "positives": 121,
+  "cells": 2828
+ },
+ {
+  "id": "us6000jllz",
+  "place": "Pazarcik earthquake, Kahramanmaras earthquake sequence",
+  "time": "2023-02-06T01:17:34.342000+00:00",
+  "lat": 37.2256,
+  "lon": 37.0143,
+  "depth": 10.0,
+  "mag": 7.8,
+  "auc_m1": 0.8616400967681906,
+  "auc_m0": 0.5729056820296508,
+  "positives": 196,
+  "cells": 2828
+ },
+ {
+  "id": "us6000m0xl",
+  "place": "2024 Noto Peninsula, Japan Earthquake",
+  "time": "2024-01-01T07:10:09.476000+00:00",
+  "lat": 37.4874,
+  "lon": 137.271,
+  "depth": 10.0,
+  "mag": 7.5,
+  "auc_m1": 0.9214971862887663,
+  "auc_m0": 0.8573386237951856,
+  "positives": 67,
+  "cells": 2828
+ }
+]

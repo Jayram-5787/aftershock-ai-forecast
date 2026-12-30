@@ -1,0 +1,27 @@
+# Private settings
+.env
+.env.*
+!.env.example
+
+# Local Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# The build script writes its local catalogue and table here.
+# Keep app/static/data/ in Git for the three bundled examples.
+/data/
+
+# Local editor and office files
+.DS_Store
+Thumbs.db
+~$*
+.idea/
+.vscode/

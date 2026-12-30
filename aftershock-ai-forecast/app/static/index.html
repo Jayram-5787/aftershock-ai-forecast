@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfterShock AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23f97316%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<style>
+  :root { --bg:#0f172a; --panel:#111c33; --line:#24314f; --text:#e5e9f2; --muted:#a3b3ca; --accent:#f97316; --ok:#22c55e; --bad:#ff8282; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); display:grid; grid-template-columns: 340px 1fr; height:100vh; }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:16px; overflow:auto; }
+  h1 { font-size:20px; margin:0 0 2px; } h1 span { color:var(--accent); }
+  .sub { color:var(--muted); margin:0 0 14px; font-size:12.5px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+  select, input[type=text], button { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#0b1324; color:var(--text); font:inherit; }
+  button { background:var(--accent); border:none; color:#111; font-weight:600; cursor:pointer; margin-top:6px; }
+  button:disabled, input:disabled { opacity:.65; cursor:not-allowed; }
+  .err { color:var(--bad); font-size:12.5px; margin-top:4px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:14px; overflow-wrap:anywhere; }
+  .kpi { display:flex; justify-content:space-between; margin:4px 0; } .kpi b { font-variant-numeric: tabular-nums; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { margin:0; border-radius:0; background:transparent; color:var(--text); font-weight:500; }
+  .seg button.on { background:var(--accent); color:#111; }
+  .legend { height:10px; border-radius:5px; background:linear-gradient(90deg,#fde68a,#fb923c,#dc2626,#7f1d1d); margin-top:6px; }
+  .lg { display:flex; justify-content:space-between; color:var(--muted); font-size:11.5px; }
+  .chk { display:flex; align-items:center; gap:8px; margin:6px 0; text-transform:none; letter-spacing:0; color:var(--text); font-size:13.5px; }
+  .note { color:var(--muted); font-size:12px; margin-top:12px; }
+  .meta { margin:2px 0 8px; }
+  .note a { color:inherit; text-underline-offset:2px; }
+  #map {
+    height:100vh; min-width:0; background-color:#152235;
+    background-image:linear-gradient(#203047 1px, transparent 1px),linear-gradient(90deg,#203047 1px, transparent 1px);
+    background-size:40px 40px;
+  }
+  #tiles { position:absolute; top:10px; right:10px; z-index:800; max-width:calc(100% - 70px); pointer-events:none;
+    padding:6px 10px; background:var(--panel); border:1px solid var(--line); border-radius:6px; font:12px/1.4 system-ui,sans-serif; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; }
+  @media (max-width: 760px) { body { grid-template-columns:1fr; grid-template-rows:auto 60vh; height:auto; } #map { height:60vh; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>AfterShock <span>AI</span></h1>
+  <p class="sub" id="summary">Explore aftershock probabilities across the forecast grid.</p>
+
+  <label for="event">Held-out earthquake</label>
+  <select id="event" disabled><option value="" disabled selected>Choose a saved earthquake</option></select>
+
+  <label for="eid">Or enter a USGS event ID (M6+)</label>
+  <form id="live" novalidate>
+    <input id="eid" type="text" placeholder="e.g. us7000pn9s" maxlength="16" autocomplete="off" aria-describedby="err" disabled>
+    <div class="err" id="err" role="alert"></div>
+    <button id="go" type="submit" disabled>Forecast</button>
+  </form>
+
+  <label id="modelLabel">Model</label>
+  <div class="seg" role="group" aria-labelledby="modelLabel">
+    <button id="bm1" class="on" type="button" aria-pressed="true">M1 learned</button>
+    <button id="bm0" type="button" aria-pressed="false">M0 distance baseline</button>
+  </div>
+
+  <label for="thr">Show cells with probability &ge; <b id="thrv">0.05</b></label>
+  <input id="thr" type="range" min="0" max="0.5" step="0.01" value="0.05" style="width:100%">
+  <div class="legend"></div><div class="lg"><span>low</span><span>high</span></div>
+
+  <label class="chk"><input type="checkbox" id="showEarly" checked><span class="dot" style="background:#38bdf8"></span><span id="earlyLabel">Early aftershocks (input)</span></label>
+  <label class="chk"><input type="checkbox" id="showLater"><span class="dot" style="background:#a3e635"></span><span id="laterLabel">Observed aftershocks</span></label>
+
+  <div class="card" id="info" role="status">Loading…</div>
+  <p class="note">Click a cell to compare both models. Later observations are shown for evaluation only.</p>
+  <p class="note">Research demo only. For official warnings, follow local authorities.</p>
+  <p class="note">Published by <a href="https://github.com/Jayram-5787" target="_blank" rel="noopener noreferrer">Jayram Mule</a></p>
+</aside>
+<div id="map" aria-label="Aftershock forecast map"><div id="tiles" role="status" hidden></div></div>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ID_RE = /^[a-z]{2}[a-z0-9]{6,14}$/;
+const names = new Map([
+  ['us20002926', 'Nepal (Gorkha)'],
+  ['us6000jllz', 'Türkiye (Kahramanmaraş)'],
+  ['us6000m0xl', 'Japan (Noto Peninsula)']
+]);
+const eventName = e => names.get(e.id) || e.place || e.id;
+const saved = new Set();
+let data = null, model = 'm1', pending = null, allowLive = false;
+const map = L.map('map', { preferCanvas:true, minZoom:2, maxZoom:16 });
+map.attributionControl.addAttribution('Catalogue: USGS ComCat');
+L.control.scale({imperial:false}).addTo(map);
+const cellLayer = L.layerGroup().addTo(map), earlyLayer = L.layerGroup().addTo(map),
+      laterLayer = L.layerGroup(), epiLayer = L.layerGroup().addTo(map);
+
+// Local layers remain interactive without the optional Esri basemap.
+const tileURL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_';
+const base = L.tileLayer(tileURL + 'Base/MapServer/tile/{z}/{y}/{x}', { attribution:'Tiles &copy; Esri', maxZoom:16 });
+const labels = L.tileLayer(tileURL + 'Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom:16, pane:'shadowPane' });
+const tiles = L.layerGroup([base, labels]);
+function offlineMap() {
+  tiles.remove();
+  $('tiles').textContent = 'Base map unavailable. Forecast layers still work.';
+  $('tiles').hidden = false;
+}
+function connectMap() {
+  $('tiles').hidden = true;
+  tiles.addTo(map);
+}
+base.on('tileerror', offlineMap);
+labels.on('tileerror', () => labels.remove());
+window.addEventListener('offline', offlineMap);
+window.addEventListener('online', connectMap);
+if (navigator.onLine) connectMap(); else offlineMap();
+
+function color(p) {
+  const stops = [[0,[253,230,138]],[0.15,[251,146,60]],[0.35,[220,38,38]],[0.6,[127,29,29]]];
+  for (let i = 1; i < stops.length; i++) if (p <= stops[i][0]) {
+    const [a, ca] = stops[i-1], [b, cb] = stops[i], t = (p - a) / (b - a);
+    return 'rgb(' + ca.map((c, k) => Math.round(c + t * (cb[k] - c))).join(',') + ')';
+  }
+  return 'rgb(127,29,29)';
+}
+
+// Keep every point on the same copy of the world as the epicentre at the date line.
+function nearEpicentre(lon) {
+  return lon + 360 * Math.round((data.event.lon - lon) / 360);
+}
+function element(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+function popup(title, ...lines) {
+  const node = document.createElement('div');
+  node.append(element('b', title));
+  for (const line of lines) node.append(element('div', line));
+  return node;
+}
+function cellPopup(c) {
+  const s = data.settings;
+  const value = c[4] ? 'yes' : data.complete_window ? 'no' : 'none yet';
+  return popup(
+    `P(M${s.label_mag}+ in ${s.window_days} days)`,
+    `M1 learned: ${(100*c[2]).toFixed(1)}%`,
+    `M0 baseline: ${(100*c[3]).toFixed(1)}%`,
+    `Distance to epicentre: ${c[5]} km`,
+    `Aftershocks within 10 km in first ${s.t0_hours} h: ${c[6]}`,
+    `Background events within 10 km (5 yr): ${c[7]}`,
+    `Observed hit${data.complete_window ? '' : ' so far'}: ${value}`
+  );
+}
+function drawCells() {
+  if (!data) return;
+  cellLayer.clearLayers();
+  const thr = Number($('thr').value), col = model === 'm1' ? 2 : 3;
+  const dLat = data.settings.cell_km / (2 * 111.32);
+  const dLon = dLat / Math.cos(data.event.lat * Math.PI / 180);
+  for (const c of data.cells) {
+    const p = c[col];
+    if (p < thr) continue;
+    const lon = nearEpicentre(c[1]);
+    L.rectangle([[c[0]-dLat, lon-dLon], [c[0]+dLat, lon+dLon]], {
+      stroke:false, fillColor:color(p), fillOpacity:0.55 + 0.4 * Math.min(p / 0.4, 1)
+    }).bindPopup(() => cellPopup(c)).addTo(cellLayer);
+  }
+  // The same canvas renders the grid and the observations.
+  for (const group of [earlyLayer, laterLayer]) group.eachLayer(point => point.bringToFront());
+}
+function drawPoints(points, layer, color) {
+  for (const [lat, lon, mag] of points) {
+    L.circleMarker([lat, nearEpicentre(lon)], {
+      radius:2 + mag / 2, color, weight:1, fillOpacity:.7, interactive:false
+    }).addTo(layer);
+  }
+}
+function drawMap() {
+  const { event:e, settings:s } = data;
+  const dy = s.radius_km / 111.32, dx = dy / Math.cos(e.lat * Math.PI / 180);
+  map.fitBounds([[e.lat-dy, e.lon-dx], [e.lat+dy, e.lon+dx]], {padding:[10,10], maxZoom:8, animate:false});
+  drawCells();
+  drawPoints(data.early_aftershocks, earlyLayer, '#38bdf8');
+  drawPoints(data.later_aftershocks, laterLayer, '#a3e635');
+  L.marker([e.lat, e.lon], {alt:'Mainshock epicentre'})
+    .bindPopup(popup(`M${e.mag} ${e.place || e.id}`, e.time.slice(0,16).replace('T',' ') + ' UTC'))
+    .addTo(epiLayer);
+}
+function showInfo() {
+  const { event:e, settings:s, metrics:m, complete_window:complete } = data;
+  const heldOut = saved.has(e.id);
+  $('summary').textContent = `Where are M${s.label_mag}+ aftershocks likely over the next ${s.window_days} days? Forecast issued ${s.t0_hours} h after the mainshock on a ${s.cell_km} km grid.`;
+  $('earlyLabel').textContent = `First ${s.t0_hours} h of aftershocks (input)`;
+  $('laterLabel').textContent = complete ? 'Observed aftershocks' : 'Aftershocks observed so far';
+  const info = $('info');
+  info.replaceChildren(
+    element('b', `M${e.mag} · ${eventName(e)}`),
+    element('div', `${e.time.slice(0,10)} · ${e.id} · ${heldOut ? 'Held out' : 'Live lookup'}`, 'note meta')
+  );
+  function row(label, value, highlight = false) {
+    const line = element('div', '', 'kpi'), score = element('b', value);
+    if (highlight) score.style.color = 'var(--ok)';
+    line.append(element('span', label), score);
+    info.append(line);
+  }
+  const fmt = v => Number.isFinite(v) ? v.toFixed(2) : 'n/a';
+  if (complete) {
+    row('ROC-AUC M1 (learned)', fmt(m.auc_m1), true);
+    row('ROC-AUC M0 (distance)', fmt(m.auc_m0));
+  } else {
+    info.append(element('div', 'The observation window is still open. Final scores are pending.', 'note'));
+  }
+  row(complete ? 'Cells hit / cells' : 'Cells hit so far / cells', `${m.positives} / ${m.cells}`);
+  if (!heldOut) info.append(element('div', 'Only the three saved earthquakes were reserved for testing. A live event may have been used for training.', 'note'));
+}
+async function getJSON(path, signal) {
+  const response = await fetch(path, {signal, cache:'no-store'});
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(typeof body?.detail === 'string' ? body.detail : `Request failed (HTTP ${response.status}).`);
+  }
+  if (body === null) throw new Error('The server returned an empty or unreadable response.');
+  return body;
+}
+function clearForecast() {
+  data = null;
+  for (const layer of [cellLayer, earlyLayer, laterLayer, epiLayer]) layer.clearLayers();
+  $('summary').textContent = 'Explore aftershock probabilities across the forecast grid.';
+  $('earlyLabel').textContent = 'Early aftershocks (input)';
+  $('laterLabel').textContent = 'Observed aftershocks';
+}
+async function load(id, manual = false) {
+  pending?.abort();
+  const request = new AbortController();
+  pending = request;
+  clearForecast();
+  $('err').textContent = '';
+  $('event').value = saved.has(id) ? id : '';
+  $('eid').value = manual ? id : '';
+  const message = saved.has(id) ? 'Loading forecast…' : 'Fetching USGS data…';
+  $('info').textContent = message;
+  $('go').disabled = true;
+  if (manual) $('go').textContent = message;
+  try {
+    const forecast = await getJSON('/api/forecast/' + encodeURIComponent(id), request.signal);
+    if (request !== pending) return;
+    data = forecast;
+    drawMap();
+    showInfo();
+  } catch (err) {
+    if (request !== pending) return;
+    clearForecast();
+    $('event').value = '';
+    $('info').textContent = 'No forecast displayed. Select a saved earthquake or try again.';
+    $('err').textContent = err.message;
+  } finally {
+    if (request === pending) {
+      pending = null;
+      $('go').disabled = !allowLive;
+      if (allowLive) $('go').textContent = 'Forecast';
+    }
+  }
+}
+async function init() {
+  const events = await getJSON('/api/events');
+  for (const e of events) {
+    saved.add(e.id);
+    $('event').add(new Option(`M${e.mag} ${eventName(e)} (${e.time.slice(0,4)})`, e.id));
+  }
+  $('event').disabled = !saved.size;
+  if (events.length) load(events[0].id);
+  else $('info').textContent = 'No saved earthquakes available.';
+  try {
+    const health = await getJSON('/api/health');
+    allowLive = health.live === true;
+    if (!allowLive) $('go').textContent = 'Live forecasts disabled';
+  } catch {
+    $('go').textContent = 'Live forecasts unavailable';
+  }
+  $('eid').disabled = !allowLive;
+  $('go').disabled = !allowLive || !!pending;
+}
+$('event').onchange = () => load($('event').value);
+$('live').onsubmit = ev => {
+  ev.preventDefault();
+  if (!allowLive) return;
+  const id = $('eid').value.trim().toLowerCase();
+  if (!ID_RE.test(id)) {
+    $('err').textContent = id ? 'Use two letters followed by 6 to 14 letters or digits.' : 'Enter a USGS event ID.';
+    return;
+  }
+  load(id, true);
+};
+for (const id of ['m1','m0']) {
+  $('b'+id).onclick = () => {
+    model = id;
+    for (const button of ['m1','m0']) {
+      $('b'+button).classList.toggle('on', button === model);
+      $('b'+button).setAttribute('aria-pressed', String(button === model));
+    }
+    drawCells();
+  };
+}
+$('thr').oninput = () => {
+  $('thrv').textContent = Number($('thr').value).toFixed(2);
+  drawCells();
+};
+$('showEarly').onchange = () => $('showEarly').checked ? map.addLayer(earlyLayer) : map.removeLayer(earlyLayer);
+$('showLater').onchange = () => $('showLater').checked ? map.addLayer(laterLayer) : map.removeLayer(laterLayer);
+init().catch(err => $('info').textContent = 'Could not load events. ' + err.message);
+</script>
+</body>
+</html>
